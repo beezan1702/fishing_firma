@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Отчёт по улову · Рыболовная фирма{% endblock %}
+{% block content %}
+<div class="heading"><h1>Отчёт по улову</h1></div>
+<form class="panel report-filter" method="get">
+    <label>Начало периода <input type="date" name="start" value="{{ start }}" required></label>
+    <label>Конец периода <input type="date" name="end" value="{{ end }}" required></label>
+    <button class="button" type="submit">Показать</button>
+</form>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% if report is defined %}
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Банка</th><th>Сорт рыбы</th><th>Записей</th><th>Вес, кг</th></tr></thead>
+        <tbody>
+            {% for row in report['items'] %}
+            <tr><td>{{ row.bank }}</td><td>{{ row.species }}</td><td>{{ row.catch_count }}</td><td>{{ row.weight_kg }}</td></tr>
+            {% else %}
+            <tr><td colspan="4">За выбранный период улова нет.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="2">Итого</th><td>{{ report.total.catch_count }}</td><td>{{ report.total.weight_kg }}</td></tr></tfoot>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

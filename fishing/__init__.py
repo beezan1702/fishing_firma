@@ -6,6 +6,7 @@ from secrets import token_urlsafe
 
 from dotenv import load_dotenv
 from flask import Flask, abort, current_app, g, jsonify, render_template, request, session
+from flask.json.provider import DefaultJSONProvider
 from psycopg import Error as DatabaseError
 from werkzeug.exceptions import HTTPException
 
@@ -23,6 +24,14 @@ HTTP_MESSAGES = {
     415: "Ожидается запрос с Content-Type: application/json.",
     500: "Внутренняя ошибка приложения.",
 }
+
+
+class JSONProvider(DefaultJSONProvider):
+    @staticmethod
+    def default(value):
+        if isinstance(value, date):
+            return value.isoformat()
+        return DefaultJSONProvider.default(value)
 
 
 def csrf_token():
@@ -47,6 +56,7 @@ def error_response(status, message):
 def create_app(config=None):
     load_dotenv()
     app = Flask(__name__)
+    app.json = JSONProvider(app)
     app.config.from_mapping(
         DATABASE_URL=os.getenv("DATABASE_URL"),
         SECRET_KEY=os.getenv("SECRET_KEY"),

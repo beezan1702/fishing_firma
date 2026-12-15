@@ -46,3 +46,4 @@ CREATE INDEX IF NOT EXISTS trips_crew_dates_idx ON trips (crew_id, departure, ar
 CREATE INDEX IF NOT EXISTS catches_trip_idx ON catches (trip_id);
 CREATE INDEX IF NOT EXISTS catches_bank_idx ON catches (bank_id);
 CREATE INDEX IF NOT EXISTS catches_species_idx ON catches (species_id);
+CREATE INDEX IF NOT EXISTS catches_caught_on_idx ON catches (caught_on);

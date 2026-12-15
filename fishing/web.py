@@ -1,8 +1,10 @@
+from datetime import date
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from . import db
 from .auth import sign_in
-from .catalog import ENTITIES, InputError, validate
+from .catalog import ENTITIES, InputError, report_period, validate
 
 
 bp = Blueprint("web", __name__)
@@ -47,6 +49,20 @@ def entity_spec(entity):
 
 def choices(spec):
     return {field.key: db.labels(field.relation) for field in spec.fields if field.relation}
+
+
+@bp.get("/reports/catches")
+def catch_report():
+    start = request.args.get("start", "")
+    end = request.args.get("end", "")
+    if "start" not in request.args and "end" not in request.args:
+        today = date.today()
+        start, end = today.replace(day=1).isoformat(), today.isoformat()
+    try:
+        period = report_period(start, end)
+    except InputError as error:
+        return render_template("report.html", start=start, end=end, error=str(error)), error.status
+    return render_template("report.html", start=start, end=end, report=db.catch_report(*period))
 
 
 @bp.get("/registry/<entity>")

@@ -2,7 +2,7 @@ from flask import Blueprint, abort, jsonify, request, session, url_for
 
 from . import db
 from .auth import sign_in
-from .catalog import ENTITIES, InputError, validate
+from .catalog import ENTITIES, InputError, report_period, validate
 
 
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -36,11 +36,17 @@ def logout():
     return "", 204
 
 
+@bp.get("/reports/catches")
+def catch_report():
+    start, end = report_period(request.args.get("start"), request.args.get("end"))
+    return jsonify(db.catch_report(start, end))
+
+
 @bp.route("/<entity>", methods=["GET", "POST"])
 def collection(entity):
     if entity not in ENTITIES:
         abort(404)
-    if request.method == "GET":
+    if request.method in {"GET", "HEAD"}:
         return jsonify(items=db.list_records(entity))
     record = db.save_record(entity, validate(ENTITIES[entity], payload()))
     return jsonify(record), 201, {"Location": url_for(".detail", entity=entity, record_id=record["id"])}
@@ -50,7 +56,7 @@ def collection(entity):
 def detail(entity, record_id):
     if entity not in ENTITIES:
         abort(404)
-    if request.method == "GET":
+    if request.method in {"GET", "HEAD"}:
         return jsonify(db.get_record(entity, record_id))
     if request.method == "DELETE":
         db.delete_record(entity, record_id)
