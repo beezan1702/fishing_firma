@@ -47,6 +47,9 @@ tbody tr:hover { background: #f5faf9; }
 td.actions { display: table-cell; white-space: nowrap; }
 td.actions a + a { margin-left: .55rem; }
 .stack { display: grid; gap: 1rem; }
+.report-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+tfoot { font-weight: 700; }
+tfoot th, tfoot td { border-top: 1px solid var(--border); border-bottom: 0; background: #eaf3f3; }
 label { display: grid; gap: .35rem; font-weight: 650; }
 input, select, button { font: inherit; }
 input, select {
