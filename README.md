@@ -46,3 +46,4 @@ Copy-Item .env.example .env
 - [HTTP API](docs/api.md)
 - [Схема и правила хранения данных](docs/data-model.md)
 - [Правила внесения изменений и проверка на защите](docs/contributing.md)
+- [Запрос на слияние задачи 01](docs/reviews/01-catch-report.md)
