@@ -65,6 +65,16 @@ def parse_date(value):
     return date.fromisoformat(value)
 
 
+def report_period(start, end):
+    try:
+        start, end = parse_date(start), parse_date(end)
+    except ValueError as error:
+        raise InputError("Укажите дату начала и дату окончания периода.") from error
+    if start > end:
+        raise InputError("Дата начала должна быть не позже даты окончания.")
+    return start, end
+
+
 def parse_field(field, value):
     if field.kind == "text":
         if not isinstance(value, str) or not 1 <= len(value.strip()) <= field.limit or "\x00" in value:

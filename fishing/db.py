@@ -1,10 +1,12 @@
 from contextlib import contextmanager
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import click
 import psycopg
 from flask import current_app, g
+from flask.cli import with_appcontext
 from psycopg import errors, sql
 from psycopg.rows import dict_row
 
@@ -53,6 +55,29 @@ def get_record(entity, record_id):
 def list_records(entity):
     query = sql.SQL("SELECT * FROM {} ORDER BY id DESC").format(sql.Identifier(entity))
     return connection().execute(query).fetchall()
+
+
+def catch_report(start, end):
+    items = connection().execute("""
+        SELECT banks.id AS bank_id, banks.name AS bank,
+               species.id AS species_id, species.name AS species,
+               COUNT(*) AS catch_count, SUM(catches.weight_kg) AS weight_kg
+        FROM catches
+        JOIN banks ON banks.id = catches.bank_id
+        JOIN species ON species.id = catches.species_id
+        WHERE catches.caught_on BETWEEN %s AND %s
+        GROUP BY banks.id, species.id
+        ORDER BY banks.name, species.name
+    """, (start, end)).fetchall()
+    return {
+        "start": start,
+        "end": end,
+        "items": items,
+        "total": {
+            "catch_count": sum(item["catch_count"] for item in items),
+            "weight_kg": sum((item["weight_kg"] for item in items), Decimal("0.00")),
+        },
+    }
 
 
 def labels(entity):
@@ -135,6 +160,7 @@ def delete_record(entity, record_id):
 
 
 @click.command("init-db")
+@with_appcontext
 def init_db():
     schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
     db = connection()
@@ -144,6 +170,7 @@ def init_db():
 
 
 @click.command("seed-db")
+@with_appcontext
 def seed_db():
     db = connection()
     today = date.today()
