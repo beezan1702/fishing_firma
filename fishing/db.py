@@ -6,6 +6,7 @@ from pathlib import Path
 import click
 import psycopg
 from flask import current_app, g
+from flask.cli import with_appcontext
 from psycopg import errors, sql
 from psycopg.rows import dict_row
 
@@ -159,6 +160,7 @@ def delete_record(entity, record_id):
 
 
 @click.command("init-db")
+@with_appcontext
 def init_db():
     schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
     db = connection()
@@ -168,6 +170,7 @@ def init_db():
 
 
 @click.command("seed-db")
+@with_appcontext
 def seed_db():
     db = connection()
     today = date.today()
