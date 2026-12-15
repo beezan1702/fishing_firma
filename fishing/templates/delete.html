@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Удаление записи · {{ spec.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('web.records', entity=entity) }}">← {{ spec.title }}</a>
+<section class="panel narrow">
+    <h1>Удалить запись №{{ row.id }}?</h1>
+    <dl>
+        {% for field in spec.fields %}
+        <dt>{{ field.title }}</dt>
+        <dd>{{ options[field.key].get(row[field.key], row[field.key]) if field.relation else row[field.key]|display }}</dd>
+        {% endfor %}
+    </dl>
+    <form method="post" class="actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button danger" type="submit">Удалить</button>
+        <a class="button secondary" href="{{ url_for('web.records', entity=entity) }}">Отмена</a>
+    </form>
+</section>
+{% endblock %}

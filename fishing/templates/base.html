@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Рыболовная фирма{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="top">
+        <div class="wrap top-inner">
+            <a class="brand" href="{{ url_for('web.home') }}">Рыболовная фирма</a>
+            {% if session.get('user') %}
+            <form class="account" method="post" action="{{ url_for('web.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <span>{{ session.user }}</span>
+                <button class="button secondary" type="submit">Выйти</button>
+            </form>
+            {% endif %}
+        </div>
+    </header>
+    {% if session.get('user') %}
+    <nav class="tabs wrap" aria-label="Разделы учёта">
+        {% for key, entry in entities.items() %}
+        <a {% if entity == key %}class="active" aria-current="page"{% endif %} href="{{ url_for('web.records', entity=key) }}">{{ entry.title }}</a>
+        {% endfor %}
+        {% block extra_nav %}{% endblock %}
+    </nav>
+    {% endif %}
+    <main class="wrap">
+        {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

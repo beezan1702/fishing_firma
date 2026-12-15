@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ spec.title }} · Рыболовная фирма{% endblock %}
+{% block content %}
+<div class="heading">
+    <div><h1>{{ spec.title }}</h1><p class="muted">Записей: {{ rows|length }}</p></div>
+    <a class="button" href="{{ url_for('web.edit', entity=entity) }}">Добавить запись</a>
+</div>
+{% if rows %}
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>№</th>{% for field in spec.fields %}<th>{{ field.title }}</th>{% endfor %}<th>Действия</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.id }}</td>
+            {% for field in spec.fields %}
+            <td>{{ options[field.key].get(row[field.key], row[field.key]) if field.relation else row[field.key]|display }}</td>
+            {% endfor %}
+            <td class="actions">
+                <a href="{{ url_for('web.edit', entity=entity, record_id=row.id) }}">Изменить</a>
+                <a class="danger-link" href="{{ url_for('web.delete', entity=entity, record_id=row.id) }}">Удалить</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="panel muted">Записей пока нет.</div>
+{% endif %}
+{% endblock %}

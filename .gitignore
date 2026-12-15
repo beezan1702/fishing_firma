@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+.pg-lab/
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.vscode/
+.idea/
+instance/
+*.dump

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Вход · Рыболовная фирма{% endblock %}
+{% block content %}
+<section class="panel narrow login">
+    <h1>Вход в систему</h1>
+    {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
+    <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Логин<input name="login" required autocomplete="username"></label>
+        <label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="button" type="submit">Войти</button>
+    </form>
+</section>
+{% endblock %}
