@@ -170,13 +170,16 @@ def init_db():
 
 
 @click.command("seed-db")
+@click.option("--if-empty", is_flag=True)
 @with_appcontext
-def seed_db():
+def seed_db(if_empty):
     db = connection()
     today = date.today()
     with db.transaction():
         for entity in ENTITIES:
             if db.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(sql.Identifier(entity))).fetchone():
+                if if_empty:
+                    return
                 raise click.ClickException("Демонстрационные данные добавляются только в пустую базу.")
         boat = save_record("boats", {"name": "Чайка", "registration": "МР-1042", "capacity_kg": 1800})
         crew = save_record("crews", {"name": "Северная", "captain": "Иван Крылов", "members": 5})
