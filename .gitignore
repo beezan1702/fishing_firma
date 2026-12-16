@@ -3,6 +3,7 @@
 !.env.example
 .venv/
 .pg-lab/
+.local/
 __pycache__/
 *.py[cod]
 *.log
